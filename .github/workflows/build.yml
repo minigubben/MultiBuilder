@@ -1,0 +1,75 @@
+name: Build MultiBuilder
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+env:
+  MOD_NAME: MultiBuilder
+  SML_VERSION: 3.11.3
+  WORKSPACE_ROOT: C:\sml-build
+
+defaults:
+  run:
+    shell: pwsh
+
+jobs:
+  build:
+    runs-on: ${{ vars.CI_RUNNER != '' && vars.CI_RUNNER || 'windows-2022' }}
+
+    steps:
+      - name: Check required secrets
+        env:
+          UE_GH_TOKEN: ${{ secrets.UE_GH_TOKEN }}
+          WWISE_B2_KEY_ID: ${{ secrets.WWISE_B2_KEY_ID }}
+          WWISE_B2_KEY: ${{ secrets.WWISE_B2_KEY }}
+          WWISE_B2_BUCKET: ${{ secrets.WWISE_B2_BUCKET }}
+        run: |
+          $missing = @()
+          foreach ($name in 'UE_GH_TOKEN', 'WWISE_B2_KEY_ID', 'WWISE_B2_KEY', 'WWISE_B2_BUCKET') {
+            if ([string]::IsNullOrWhiteSpace((Get-Item "Env:$name").Value)) {
+              $missing += $name
+            }
+          }
+          if ($missing.Count -gt 0) {
+            Write-Error "Missing required secrets: $($missing -join ', ')"
+          }
+
+      - name: Checkout mod repo
+        uses: actions/checkout@v4
+        with:
+          path: mod
+
+      - name: Report runner
+        run: |
+          Write-Host "RUNNER_OS=$env:RUNNER_OS"
+          Write-Host "RUNNER_ARCH=$env:RUNNER_ARCH"
+          Write-Host "CI_RUNNER=${{ vars.CI_RUNNER }}"
+
+      - name: Report disk space before build
+        run: Get-PSDrive -PSProvider FileSystem
+
+      - name: Build and package mod
+        env:
+          UE_GH_TOKEN: ${{ secrets.UE_GH_TOKEN }}
+          WWISE_B2_KEY_ID: ${{ secrets.WWISE_B2_KEY_ID }}
+          WWISE_B2_KEY: ${{ secrets.WWISE_B2_KEY }}
+          WWISE_B2_BUCKET: ${{ secrets.WWISE_B2_BUCKET }}
+        run: |
+          ./mod/scripts/build-ci.ps1 `
+            -WorkspaceRoot $env:WORKSPACE_ROOT `
+            -RepoRoot (Resolve-Path ./mod).Path `
+            -ModName $env:MOD_NAME `
+            -SmlVersion $env:SML_VERSION
+
+      - name: Upload packaged mod
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.MOD_NAME }}
+          path: ${{ env.WORKSPACE_ROOT }}\artifacts\*.zip
+          if-no-files-found: error
+
+      - name: Report disk space after build
+        if: always()
+        run: Get-PSDrive -PSProvider FileSystem
