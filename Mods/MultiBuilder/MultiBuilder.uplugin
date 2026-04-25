@@ -1,0 +1,26 @@
+{
+  "FileVersion": 3,
+  "Version": 1,
+  "VersionName": "0.1.0",
+  "FriendlyName": "Multi Builder",
+  "Description": "Experimental multi-build placement mode for Satisfactory.",
+  "Category": "Gameplay",
+  "CreatedBy": "OpenAI Codex",
+  "CreatedByURL": "https://openai.com",
+  "DocsURL": "",
+  "MarketplaceURL": "",
+  "SupportURL": "",
+  "CanContainContent": true,
+  "EnabledByDefault": true,
+  "IsBetaVersion": true,
+  "Installed": false,
+  "RequiredOnRemote": true,
+  "Modules": [
+    {
+      "Name": "MultiBuilder",
+      "Type": "Runtime",
+      "LoadingPhase": "Default"
+    }
+  ]
+}
+

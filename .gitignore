@@ -1,0 +1,12 @@
+/.vs
+/Binaries
+/Build
+/DerivedDataCache
+/Intermediate
+/Saved
+*.VC.db
+*.VC.opendb
+*.sln
+*.suo
+*.xcodeproj
+
